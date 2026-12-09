@@ -8,6 +8,7 @@
    - CSS
    - Vanilla JavaScript
    - LocalStorage
+   - Canvas API
 ========================================= */
 
 
@@ -248,23 +249,13 @@ const QUESTIONS = [
    3. VARIABEL UTAMA
 ========================================= */
 
-// Kunci penyimpanan hasil di browser.
-
 const STORAGE_KEY = "bloom-within-result";
-
-// Bagian website yang sedang dibuka.
 
 let currentPage = "home";
 
-// Nomor pertanyaan yang sedang ditampilkan.
-
 let currentQuestion = 0;
 
-// Menyimpan jawaban pengguna.
-
 let answers = Array(QUESTIONS.length).fill(null);
-
-// Menyimpan hasil refleksi pengguna.
 
 let currentResult = null;
 
@@ -282,6 +273,9 @@ const navLinksContainer =
 
 const menuToggle =
   document.getElementById("menuToggle");
+
+const savedResultButton =
+  document.getElementById("viewSavedResult");
 
 const questionCounter =
   document.getElementById("questionCounter");
@@ -328,47 +322,59 @@ const flowerDialog =
 const flowerDetail =
   document.getElementById("flowerDetail");
 
-// Tombol untuk membuka hasil yang sudah tersimpan.
-
-const savedResultButton =
-  document.getElementById("viewSavedResult");
-
 
 /* =========================================
-   5. VALIDASI ELEMEN UTAMA
+   5. MEMERIKSA ELEMEN HTML
 ========================================= */
 
 const requiredElements = [
-  pages,
-  navLinks,
-  navLinksContainer,
-  menuToggle,
-  questionCounter,
-  questionNumber,
-  questionPrompt,
-  questionDescription,
-  answerList,
-  progressFill,
-  progressPercentage,
-  previousButton,
-  nextButton,
-  resultContent,
-  emptyResult,
-  resultActions,
-  resultDisclaimer,
-  flowerDialog,
-  flowerDetail
+  "home",
+  "reflection",
+  "result",
+  "gallery",
+  "heroArtwork",
+  "reflectionArtwork",
+  "questionCounter",
+  "questionNumber",
+  "questionPrompt",
+  "questionDescription",
+  "answerList",
+  "progressFill",
+  "progressPercentage",
+  "previousQuestion",
+  "nextQuestion",
+  "resultContent",
+  "emptyResult",
+  "resultActions",
+  "resultDisclaimer",
+  "galleryGrid",
+  "downloadResult",
+  "shareResult",
+  "restartReflection",
+  "viewSavedResult",
+  "flowerDialog",
+  "flowerDetail",
+  "closeModal"
 ];
 
-if (requiredElements.some(element => !element)) {
+const missingElements = requiredElements.filter(
+  id => !document.getElementById(id)
+);
+
+if (missingElements.length > 0) {
+  console.error(
+    "Elemen HTML tidak ditemukan:",
+    missingElements
+  );
+
   throw new Error(
-    "Beberapa elemen HTML Bloom Within tidak ditemukan. Periksa kembali index.html."
+    "Periksa kembali ID elemen HTML Bloom Within."
   );
 }
 
 
 /* =========================================
-   6. FUNGSI MEMBUAT ILUSTRASI SVG
+   6. MEMBUAT ILUSTRASI BUNGA SVG
 ========================================= */
 
 function createFlowerSVG(flowerId) {
@@ -380,21 +386,18 @@ function createFlowerSVG(flowerId) {
   if (!flower) return "";
 
 
-  // Membuat ID gradien unik untuk setiap bunga.
-
   const gradientId =
     `flower-gradient-${flower.id}-${Math.random()
       .toString(36)
       .slice(2, 9)}`;
 
 
-  // Membuat kelopak bunga.
-
   let petals = "";
 
   for (let i = 0; i < flower.count; i++) {
 
-    const rotation = (360 / flower.count) * i;
+    const rotation =
+      (360 / flower.count) * i;
 
     const color =
       i % 2 === 0
@@ -416,8 +419,6 @@ function createFlowerSVG(flowerId) {
   }
 
 
-  // Membuat detail bagian tengah bunga.
-
   let centerDetails = "";
 
   if (flower.id === "sunflower") {
@@ -428,9 +429,11 @@ function createFlowerSVG(flowerId) {
 
       const radius = 8 + (i % 7) * 4;
 
-      const x = 210 + Math.cos(angle) * radius;
+      const x =
+        210 + Math.cos(angle) * radius;
 
-      const y = 190 + Math.sin(angle) * radius;
+      const y =
+        190 + Math.sin(angle) * radius;
 
       centerDetails += `
         <circle
@@ -456,8 +459,6 @@ function createFlowerSVG(flowerId) {
   }
 
 
-  // Menggabungkan seluruh elemen SVG.
-
   return `
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -467,6 +468,7 @@ function createFlowerSVG(flowerId) {
     >
 
       <defs>
+
         <linearGradient
           id="${gradientId}"
           x1="0"
@@ -474,10 +476,14 @@ function createFlowerSVG(flowerId) {
           x2="1"
           y2="1"
         >
+
           <stop offset="0%" stop-color="#FFF7E8"/>
           <stop offset="100%" stop-color="#F0E8D9"/>
+
         </linearGradient>
+
       </defs>
+
 
       <circle
         cx="210"
@@ -485,6 +491,7 @@ function createFlowerSVG(flowerId) {
         r="165"
         fill="url(#${gradientId})"
       />
+
 
       <!-- BATANG -->
 
@@ -496,12 +503,14 @@ function createFlowerSVG(flowerId) {
         stroke-linecap="round"
       />
 
+
       <!-- DAUN KIRI -->
 
       <path
         d="M207 340 C143 285 96 303 81 339 C132 356 173 356 207 340Z"
         fill="${flower.leaf}"
       />
+
 
       <path
         d="M197 337 C156 326 126 326 94 337"
@@ -510,12 +519,14 @@ function createFlowerSVG(flowerId) {
         stroke-width="3"
       />
 
+
       <!-- DAUN KANAN -->
 
       <path
         d="M211 390 C269 333 316 349 337 382 C294 411 251 412 211 390Z"
         fill="${flower.leaf}"
       />
+
 
       <path
         d="M222 389 C260 376 293 377 325 385"
@@ -524,13 +535,15 @@ function createFlowerSVG(flowerId) {
         stroke-width="3"
       />
 
+
       <!-- KELOPAK -->
 
       <g transform="translate(210 190)">
         ${petals}
       </g>
 
-      <!-- BAGIAN TENGAH BUNGA -->
+
+      <!-- TENGAH BUNGA -->
 
       <circle
         cx="210"
@@ -553,7 +566,7 @@ function createFlowerSVG(flowerId) {
 
 function renderArtwork() {
 
-   document.getElementById("heroArtwork").innerHTML =
+  document.getElementById("heroArtwork").innerHTML =
     createFlowerSVG("lotus");
 
   document.getElementById("reflectionArtwork").innerHTML =
@@ -563,14 +576,117 @@ function renderArtwork() {
 
 
 /* =========================================
-   8. MENGATUR TOMBOL HASIL TERSIMPAN
+   8. PENYIMPANAN HASIL REFLEKSI
+========================================= */
+
+function saveResult() {
+
+  if (!currentResult) return false;
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(currentResult)
+    );
+
+    console.log("Hasil refleksi berhasil disimpan.");
+
+    return true;
+
+  } catch (error) {
+
+    console.error(
+      "Gagal menyimpan hasil refleksi:",
+      error
+    );
+
+    alert(
+      "Browser tidak dapat menyimpan hasil refleksi. Periksa pengaturan penyimpanan browser."
+    );
+
+    return false;
+
+  }
+
+}
+
+
+/* =========================================
+   9. MEMUAT HASIL YANG TERSIMPAN
+========================================= */
+
+function loadSavedResult() {
+
+  try {
+
+    const savedData =
+      localStorage.getItem(STORAGE_KEY);
+
+    if (!savedData) {
+
+      currentResult = null;
+
+      return;
+
+    }
+
+
+    const parsed = JSON.parse(savedData);
+
+
+    const validFlower = FLOWERS.some(
+      flower => flower.id === parsed.flowerId
+    );
+
+
+    const validAnswers =
+      Array.isArray(parsed.answers) &&
+      parsed.answers.length === QUESTIONS.length &&
+      parsed.answers.every(
+        (answer, index) =>
+          Number.isInteger(answer) &&
+          QUESTIONS[index].options[answer] !== undefined
+      );
+
+
+    const validDate =
+      typeof parsed.completedAt === "string";
+
+
+    if (validFlower && validAnswers && validDate) {
+
+      currentResult = parsed;
+
+      answers = [...parsed.answers];
+
+      console.log("Hasil refleksi sebelumnya berhasil dimuat.");
+
+    } else {
+
+      currentResult = null;
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "Gagal membaca hasil refleksi:",
+      error
+    );
+
+    currentResult = null;
+
+  }
+
+}
+
+
+/* =========================================
+   10. TOMBOL LIHAT HASIL SEBELUMNYA
 ========================================= */
 
 function updateSavedResultButton() {
-
-  if (!savedResultButton) return;
-
-  // Tombol hanya muncul jika hasil refleksi tersedia.
 
   savedResultButton.hidden = !currentResult;
 
@@ -578,7 +694,7 @@ function updateSavedResultButton() {
 
 
 /* =========================================
-   9. NAVIGASI WEBSITE
+   11. NAVIGASI WEBSITE
 ========================================= */
 
 function navigateTo(pageName) {
@@ -589,7 +705,7 @@ function navigateTo(pageName) {
   if (!targetPage) return;
 
 
-  // Menyembunyikan seluruh bagian website.
+  // Menyembunyikan semua bagian.
 
   pages.forEach(page => {
 
@@ -603,7 +719,7 @@ function navigateTo(pageName) {
   targetPage.classList.add("active");
 
 
-  // Memperbarui menu navigasi.
+  // Memperbarui navigasi.
 
   navLinks.forEach(link => {
 
@@ -618,7 +734,7 @@ function navigateTo(pageName) {
   currentPage = pageName;
 
 
-  // Memuat hasil refleksi ketika membuka bagian hasil.
+  // Memperbarui hasil saat halaman dibuka.
 
   if (pageName === "result") {
 
@@ -627,7 +743,7 @@ function navigateTo(pageName) {
   }
 
 
-  // Menutup menu navigasi pada HP.
+  // Menutup menu mobile.
 
   navLinksContainer.classList.remove("nav-open");
 
@@ -636,7 +752,7 @@ function navigateTo(pageName) {
   menuToggle.textContent = "☰";
 
 
-  // Mengembalikan posisi halaman ke atas.
+  // Kembali ke atas halaman.
 
   window.scrollTo({
     top: 0,
@@ -647,35 +763,31 @@ function navigateTo(pageName) {
 
 
 /* =========================================
-   10. EVENT NAVIGASI
+   12. EVENT NAVIGASI
 ========================================= */
 
 document.addEventListener("click", function(event) {
 
-  const navigationButton =
+  const button =
     event.target.closest("[data-nav]");
 
-  if (!navigationButton) return;
+  if (!button) return;
 
 
-  // Mencegah tautan # mengubah posisi halaman.
-
-  if (navigationButton.tagName === "A") {
+  if (button.tagName === "A") {
 
     event.preventDefault();
 
   }
 
 
-  const pageName = navigationButton.dataset.nav;
-
-  navigateTo(pageName);
+  navigateTo(button.dataset.nav);
 
 });
 
 
 /* =========================================
-   11. MENU RESPONSIF HP
+   13. MENU RESPONSIF HP
 ========================================= */
 
 menuToggle.addEventListener("click", function() {
@@ -695,7 +807,7 @@ menuToggle.addEventListener("click", function() {
 
 
 /* =========================================
-   12. MENAMPILKAN PERTANYAAN
+   14. MENAMPILKAN PERTANYAAN
 ========================================= */
 
 function renderQuestion() {
@@ -705,16 +817,12 @@ function renderQuestion() {
   if (!question) return;
 
 
-  // Nomor pertanyaan.
-
   questionCounter.textContent =
     `Pertanyaan ${currentQuestion + 1} dari ${QUESTIONS.length}`;
 
   questionNumber.textContent =
     String(currentQuestion + 1).padStart(2, "0");
 
-
-  // Isi pertanyaan.
 
   questionPrompt.textContent =
     question.prompt;
@@ -723,10 +831,9 @@ function renderQuestion() {
     question.description;
 
 
-  // Indikator progres.
-
   const progress =
     ((currentQuestion + 1) / QUESTIONS.length) * 100;
+
 
   progressFill.style.width =
     `${progress}%`;
@@ -735,12 +842,8 @@ function renderQuestion() {
     `${Math.round(progress)}%`;
 
 
-  // Menghapus pilihan jawaban sebelumnya.
-
   answerList.innerHTML = "";
 
-
-  // Membuat pilihan jawaban.
 
   question.options.forEach((option, index) => {
 
@@ -756,6 +859,7 @@ function renderQuestion() {
     const isSelected =
       answers[currentQuestion] === index;
 
+
     button.setAttribute(
       "aria-checked",
       String(isSelected)
@@ -770,6 +874,7 @@ function renderQuestion() {
 
 
     button.innerHTML = `
+
       <span class="answer-letter">
         ${String.fromCharCode(65 + index)}
       </span>
@@ -781,6 +886,7 @@ function renderQuestion() {
       <span class="answer-text">
         ${option.text}
       </span>
+
     `;
 
 
@@ -798,16 +904,12 @@ function renderQuestion() {
   });
 
 
-  // Tombol sebelumnya.
-
   previousButton.disabled =
     currentQuestion === 0;
 
-
-  // Tombol selanjutnya.
-
   nextButton.disabled =
     answers[currentQuestion] === null;
+
 
   nextButton.textContent =
     currentQuestion === QUESTIONS.length - 1
@@ -818,7 +920,7 @@ function renderQuestion() {
 
 
 /* =========================================
-   13. TOMBOL SEBELUMNYA
+   15. TOMBOL SEBELUMNYA
 ========================================= */
 
 previousButton.addEventListener("click", function() {
@@ -835,7 +937,7 @@ previousButton.addEventListener("click", function() {
 
 
 /* =========================================
-   14. TOMBOL SELANJUTNYA
+   16. TOMBOL SELANJUTNYA
 ========================================= */
 
 nextButton.addEventListener("click", function() {
@@ -859,7 +961,7 @@ nextButton.addEventListener("click", function() {
 
 
 /* =========================================
-   15. MENGHITUNG HASIL REFLEKSI
+   17. MENGHITUNG HASIL REFLEKSI
 ========================================= */
 
 function calculateResult() {
@@ -877,41 +979,40 @@ function calculateResult() {
   const selectedFlowers = [];
 
 
-  // Menghitung skor berdasarkan jawaban.
-
   answers.forEach((answerIndex, questionIndex) => {
 
-    const selectedOption =
+    const option =
       QUESTIONS[questionIndex].options[answerIndex];
 
-    if (!selectedOption) return;
+    if (!option) return;
 
-    const flowerId = selectedOption.flower;
+    scores[option.flower]++;
 
-    scores[flowerId]++;
-
-    selectedFlowers.push(flowerId);
+    selectedFlowers.push(option.flower);
 
   });
 
-
-  // Mencari skor tertinggi.
 
   const highestScore =
     Math.max(...Object.values(scores));
 
 
-  // Apabila skor seri, pilihan pertama yang
-  // memiliki skor tertinggi akan menjadi hasil.
+  // Jika seri, pilihan pertama dengan skor tertinggi
+  // menjadi hasil akhir.
 
   const winner = selectedFlowers.find(
     flowerId => scores[flowerId] === highestScore
   );
 
-  if (!winner) return;
 
+  if (!winner) {
 
-  // Menyimpan hasil sementara di variabel.
+    alert("Jawaban refleksi belum lengkap.");
+
+    return;
+
+  }
+
 
   currentResult = {
 
@@ -924,31 +1025,9 @@ function calculateResult() {
   };
 
 
-  // MENYIMPAN HASIL KE LOCALSTORAGE.
-
-  try {
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(currentResult)
-    );
-
-  } catch (error) {
-
-    console.warn(
-      "Hasil refleksi tidak dapat disimpan di browser.",
-      error
-    );
-
-  }
-
-
-  // Menampilkan tombol Lihat Hasil Sebelumnya.
+  saveResult();
 
   updateSavedResultButton();
-
-
-  // Membuka halaman hasil.
 
   navigateTo("result");
 
@@ -956,92 +1035,10 @@ function calculateResult() {
 
 
 /* =========================================
-   16. MEMUAT HASIL REFLEKSI TERSIMPAN
-========================================= */
-
-function loadSavedResult() {
-
-  try {
-
-    // Mengambil data dari localStorage.
-
-    const savedData =
-      localStorage.getItem(STORAGE_KEY);
-
-    if (!savedData) {
-
-      currentResult = null;
-
-      return;
-
-    }
-
-
-    // Mengubah teks JSON menjadi objek JavaScript.
-
-    const parsed = JSON.parse(savedData);
-
-
-    // Memastikan bunga yang tersimpan valid.
-
-    const validFlower = FLOWERS.some(
-      flower => flower.id === parsed.flowerId
-    );
-
-
-    // Memastikan jumlah dan isi jawaban valid.
-
-    const validAnswers =
-      Array.isArray(parsed.answers) &&
-      parsed.answers.length === QUESTIONS.length &&
-      parsed.answers.every(
-        (answer, index) =>
-          Number.isInteger(answer) &&
-          QUESTIONS[index].options[answer] !== undefined
-      );
-
-
-    // Memastikan data waktu tersedia.
-
-    const validDate =
-      typeof parsed.completedAt === "string";
-
-
-    if (validFlower && validAnswers && validDate) {
-
-      currentResult = parsed;
-
-      // Mengembalikan jawaban sebelumnya.
-
-      answers = [...parsed.answers];
-
-    } else {
-
-      currentResult = null;
-
-    }
-
-  } catch (error) {
-
-    console.warn(
-      "Data hasil refleksi tidak dapat dibaca.",
-      error
-    );
-
-    currentResult = null;
-
-  }
-
-}
-
-
-/* =========================================
-   17. MENAMPILKAN HASIL REFLEKSI
+   18. MENAMPILKAN HASIL REFLEKSI
 ========================================= */
 
 function renderResult() {
-
-  // Jika belum pernah menyelesaikan refleksi.
 
   if (!currentResult) {
 
@@ -1058,16 +1055,12 @@ function renderResult() {
   }
 
 
-  // Mengambil informasi bunga.
-
   const flower = FLOWERS.find(
     item => item.id === currentResult.flowerId
   );
 
   if (!flower) return;
 
-
-  // Mengatur tampilan.
 
   emptyResult.hidden = true;
 
@@ -1078,19 +1071,13 @@ function renderResult() {
   resultDisclaimer.hidden = false;
 
 
-  // Nama bunga.
-
   document.getElementById("resultFlowerName")
     .textContent = flower.name;
 
 
-  // Ilustrasi.
-
   document.getElementById("resultArtwork")
     .innerHTML = createFlowerSVG(flower.id);
 
-
-  // Karakteristik bunga.
 
   const traitsContainer =
     document.getElementById("resultTraits");
@@ -1111,25 +1098,17 @@ function renderResult() {
   });
 
 
-  // Deskripsi.
-
   document.getElementById("resultDescription")
     .textContent = flower.description;
 
-
-  // Pesan positif.
 
   document.getElementById("resultMessage")
     .textContent = flower.message;
 
 
-  // Kutipan.
-
   document.getElementById("resultQuote")
     .textContent = `“${flower.quote}”`;
 
-
-  // Memastikan tombol hasil sebelumnya terlihat.
 
   updateSavedResultButton();
 
@@ -1137,13 +1116,11 @@ function renderResult() {
 
 
 /* =========================================
-   18. MENGULANGI REFLEKSI
+   19. MENGULANGI REFLEKSI
 ========================================= */
 
 document.getElementById("restartReflection")
   .addEventListener("click", function() {
-
-    // Menghapus jawaban sebelumnya.
 
     answers = Array(QUESTIONS.length).fill(null);
 
@@ -1152,28 +1129,18 @@ document.getElementById("restartReflection")
     currentResult = null;
 
 
-    // Menghapus hasil dari penyimpanan browser.
-
     try {
 
       localStorage.removeItem(STORAGE_KEY);
 
     } catch (error) {
 
-      console.warn(
-        "Data hasil lama tidak dapat dihapus.",
-        error
-      );
+      console.error("Gagal menghapus hasil lama:", error);
 
     }
 
 
-    // Menyembunyikan tombol hasil sebelumnya.
-
     updateSavedResultButton();
-
-
-    // Menampilkan kembali pertanyaan pertama.
 
     renderQuestion();
 
@@ -1183,7 +1150,7 @@ document.getElementById("restartReflection")
 
 
 /* =========================================
-   19. MENAMPILKAN GALERI BUNGA
+   20. MENAMPILKAN GALERI
 ========================================= */
 
 function renderGallery() {
@@ -1213,7 +1180,9 @@ function renderGallery() {
     card.innerHTML = `
 
       <div class="flower-card-art flower-${flower.id}">
+
         ${createFlowerSVG(flower.id)}
+
       </div>
 
       <div class="flower-card-content">
@@ -1247,7 +1216,7 @@ function renderGallery() {
 
 
 /* =========================================
-   20. MENAMPILKAN DETAIL BUNGA
+   21. DETAIL BUNGA
 ========================================= */
 
 function showFlowerDetail(flowerId) {
@@ -1259,8 +1228,6 @@ function showFlowerDetail(flowerId) {
   if (!flower) return;
 
 
-  // Membuat daftar karakteristik.
-
   const traitsHTML = flower.traits.map(
     trait => `
       <span class="trait-tag">
@@ -1270,14 +1237,14 @@ function showFlowerDetail(flowerId) {
   ).join("");
 
 
-  // Menampilkan informasi bunga.
-
   flowerDetail.innerHTML = `
 
     <div class="modal-layout">
 
       <div class="modal-art flower-${flower.id}">
+
         ${createFlowerSVG(flower.id)}
+
       </div>
 
       <div class="modal-content">
@@ -1313,7 +1280,7 @@ function showFlowerDetail(flowerId) {
 
 
 /* =========================================
-   21. EVENT DETAIL BUNGA
+   22. EVENT GALERI DAN MODAL
 ========================================= */
 
 document.addEventListener("click", function(event) {
@@ -1323,18 +1290,10 @@ document.addEventListener("click", function(event) {
 
   if (!detailButton) return;
 
-
-  const flowerId =
-    detailButton.dataset.flowerDetail;
-
-  showFlowerDetail(flowerId);
+  showFlowerDetail(detailButton.dataset.flowerDetail);
 
 });
 
-
-/* =========================================
-   22. MENUTUP MODAL
-========================================= */
 
 document.getElementById("closeModal")
   .addEventListener("click", function() {
@@ -1356,87 +1315,8 @@ flowerDialog.addEventListener("click", function(event) {
 
 
 /* =========================================
-   23. FUNGSI MEMBUAT TEKS SVG
+   23. FUNGSI CANVAS - KOTAK ROUNDED
 ========================================= */
-
-function escapeXML(text) {
-
-  return String(text).replace(/[<>&'"]/g, character => {
-
-    const entities = {
-
-      "<": "&lt;",
-      ">": "&gt;",
-      "&": "&amp;",
-      "'": "&apos;",
-      '"': "&quot;"
-
-    };
-
-    return entities[character];
-
-  });
-
-}
-
-
-/* =========================================
-   24. MEMBAGI TEKS MENJADI BEBERAPA BARIS
-========================================= */
-
-function wrapText(text, maximumLength = 48) {
-
-  const words = text.split(/\s+/);
-
-  const lines = [];
-
-  let line = "";
-
-
-  words.forEach(word => {
-
-    const testLine =
-      line ? `${line} ${word}` : word;
-
-    if (testLine.length > maximumLength && line) {
-
-      lines.push(line);
-
-      line = word;
-
-    } else {
-
-      line = testLine;
-
-    }
-
-  });
-
-
-  if (line) {
-
-    lines.push(line);
-
-  }
-
-
-  return lines;
-
-}
-
-
-/* =========================================
-   25. MENGUNDUH HASIL REFLEKSI SEBAGAI PNG
-========================================= */
-
-async function downloadResult() {
-
-  
-/* =========================================
-   FUNGSI TAMBAHAN UNTUK MEMBUAT POSTER
-========================================= */
-
-// Membuat kotak dengan sudut membulat pada Canvas.
 
 function drawRoundedCanvasBox(
   ctx,
@@ -1491,21 +1371,32 @@ function drawRoundedCanvasBox(
 
   ctx.closePath();
 
+
   if (fillColor) {
+
     ctx.fillStyle = fillColor;
+
     ctx.fill();
+
   }
 
+
   if (strokeColor) {
+
     ctx.strokeStyle = strokeColor;
+
     ctx.lineWidth = 2;
+
     ctx.stroke();
+
   }
 
 }
 
 
-// Membuat teks otomatis menjadi beberapa baris.
+/* =========================================
+   24. FUNGSI CANVAS - MEMBUNGKUS TEKS
+========================================= */
 
 function drawWrappedCanvasText(
   ctx,
@@ -1529,10 +1420,11 @@ function drawWrappedCanvasText(
       ? `${currentLine} ${word}`
       : word;
 
-    const width = ctx.measureText(testLine).width;
 
-
-    if (width > maxWidth && currentLine) {
+    if (
+      ctx.measureText(testLine).width > maxWidth &&
+      currentLine
+    ) {
 
       lines.push(currentLine);
 
@@ -1548,7 +1440,9 @@ function drawWrappedCanvasText(
 
 
   if (currentLine) {
+
     lines.push(currentLine);
+
   }
 
 
@@ -1557,30 +1451,32 @@ function drawWrappedCanvasText(
     ctx.fillText(
       line,
       x,
-      y + (index * lineHeight)
+      y + index * lineHeight
     );
 
   });
 
 
-  return y + (lines.length * lineHeight);
+  return y + lines.length * lineHeight;
 
 }
 
 
-// Menggambar bunga langsung menggunakan Canvas.
+/* =========================================
+   25. FUNGSI CANVAS - MENGGAMBAR BUNGA
+========================================= */
 
 function drawFlowerOnCanvas(ctx, flower) {
 
   const centerX = 600;
 
-  const centerY = 430;
+  const centerY = 420;
 
 
   ctx.save();
 
 
-  // BATANG BUNGA
+  // BATANG
 
   ctx.beginPath();
 
@@ -1668,6 +1564,7 @@ function drawFlowerOnCanvas(ctx, flower) {
 
   ctx.translate(centerX, centerY);
 
+
   for (let i = 0; i < flower.count; i++) {
 
     const angle =
@@ -1681,7 +1578,7 @@ function drawFlowerOnCanvas(ctx, flower) {
 
     ctx.ellipse(
       0,
-      -72,
+      -67,
       flower.id === "iris" ? 29 : 25,
       flower.id === "iris" ? 65 : 58,
       0,
@@ -1777,12 +1674,12 @@ function drawFlowerOnCanvas(ctx, flower) {
 
 
 /* =========================================
-   FUNGSI UNDUH HASIL REFLEKSI SEBAGAI PNG
+   26. FUNGSI DOWNLOAD PNG
 ========================================= */
 
-function downloadResult() {
+async function downloadResult() {
 
-  // Memastikan hasil refleksi tersedia.
+  // Memastikan hasil tersedia.
 
   if (!currentResult) {
 
@@ -1793,13 +1690,17 @@ function downloadResult() {
   }
 
 
-  // Mengambil data bunga.
-
   const flower = FLOWERS.find(
     item => item.id === currentResult.flowerId
   );
 
-  if (!flower) return;
+  if (!flower) {
+
+    alert("Data bunga tidak ditemukan.");
+
+    return;
+
+  }
 
 
   const downloadButton =
@@ -1810,8 +1711,6 @@ function downloadResult() {
 
 
   try {
-
-    // Mengubah teks tombol sementara.
 
     downloadButton.disabled = true;
 
@@ -1832,27 +1731,26 @@ function downloadResult() {
 
     if (!ctx) {
 
-      throw new Error("Canvas tidak tersedia.");
+      throw new Error("Browser tidak mendukung Canvas.");
 
     }
 
 
-    // =================================
-    // BACKGROUND POSTER
-    // =================================
+    // MENGATUR KUALITAS GAMBAR
+
+    ctx.imageSmoothingEnabled = true;
+
+    ctx.imageSmoothingQuality = "high";
+
+
+    // BACKGROUND
 
     const backgroundGradient =
       ctx.createLinearGradient(0, 0, 1200, 1500);
 
-    backgroundGradient.addColorStop(
-      0,
-      "#FFFDF9"
-    );
+    backgroundGradient.addColorStop(0, "#FFFDF9");
 
-    backgroundGradient.addColorStop(
-      1,
-      "#F1EBDD"
-    );
+    backgroundGradient.addColorStop(1, "#F1EBDD");
 
 
     ctx.fillStyle = backgroundGradient;
@@ -1865,7 +1763,7 @@ function downloadResult() {
     );
 
 
-    // Bingkai poster.
+    // BINGKAI POSTER
 
     drawRoundedCanvasBox(
       ctx,
@@ -1879,14 +1777,14 @@ function downloadResult() {
     );
 
 
-    // Lingkaran dekorasi.
+    // LINGKARAN DEKORATIF
 
     ctx.beginPath();
 
     ctx.arc(
       600,
       420,
-      255,
+      270,
       0,
       Math.PI * 2
     );
@@ -1896,14 +1794,11 @@ function downloadResult() {
     ctx.fill();
 
 
-    // =================================
-    // JUDUL POSTER
-    // =================================
+    // JUDUL
 
     ctx.textAlign = "center";
 
     ctx.textBaseline = "alphabetic";
-
 
     ctx.fillStyle = "#526B42";
 
@@ -1916,6 +1811,8 @@ function downloadResult() {
     );
 
 
+    // SUBJUDUL
+
     ctx.fillStyle = "#77766E";
 
     ctx.font = "bold 21px Arial";
@@ -1927,16 +1824,12 @@ function downloadResult() {
     );
 
 
-    // =================================
-    // ILUSTRASI BUNGA
-    // =================================
+    // BUNGA
 
     drawFlowerOnCanvas(ctx, flower);
 
 
-    // =================================
     // NAMA BUNGA
-    // =================================
 
     ctx.fillStyle = "#3C4634";
 
@@ -1945,13 +1838,11 @@ function downloadResult() {
     ctx.fillText(
       flower.name,
       600,
-      805
+      800
     );
 
 
-    // =================================
     // KARAKTERISTIK
-    // =================================
 
     ctx.fillStyle = "#71865D";
 
@@ -1960,50 +1851,41 @@ function downloadResult() {
     ctx.fillText(
       flower.traits.join("  •  "),
       600,
-      865
+      860
     );
 
 
-    // =================================
-    // DESKRIPSI BUNGA
-    // =================================
+    // DESKRIPSI
 
     ctx.fillStyle = "#51483E";
 
     ctx.font = "25px Arial";
 
-    const descriptionEnd =
-      drawWrappedCanvasText(
-        ctx,
-        flower.description,
-        600,
-        935,
-        970,
-        40
-      );
-
-
-    // =================================
-    // KOTAK PESAN POSITIF
-    // =================================
-
-    const quoteBoxY = Math.max(
-      1130,
-      descriptionEnd + 45
+    drawWrappedCanvasText(
+      ctx,
+      flower.description,
+      600,
+      930,
+      950,
+      39
     );
 
+
+    // KOTAK PESAN
 
     drawRoundedCanvasBox(
       ctx,
       125,
-      quoteBoxY,
+      1115,
       950,
-      180,
+      195,
       22,
       "#EEEDDC",
       "#E1DFC9"
     );
 
+
+    // JUDUL PESAN
 
     ctx.fillStyle = "#71865D";
 
@@ -2012,9 +1894,11 @@ function downloadResult() {
     ctx.fillText(
       "PESAN UNTUK DIRIMU",
       600,
-      quoteBoxY + 44
+      1160
     );
 
+
+    // KUTIPAN
 
     ctx.fillStyle = "#526B42";
 
@@ -2024,15 +1908,13 @@ function downloadResult() {
       ctx,
       flower.quote,
       600,
-      quoteBoxY + 93,
+      1215,
       830,
-      37
+      38
     );
 
 
-    // =================================
-    // PESAN PENUTUP
-    // =================================
+    // FOOTER POSTER
 
     ctx.fillStyle = "#77766E";
 
@@ -2041,50 +1923,110 @@ function downloadResult() {
     ctx.fillText(
       "Tumbuh dengan Caraku Sendiri",
       600,
-      1400
+      1390
     );
-
 
     ctx.font = "17px Arial";
 
     ctx.fillText(
       "Bloom Within",
       600,
-      1432
+      1425
     );
 
 
-    // =================================
-    // MENGUBAH CANVAS MENJADI PNG
-    // =================================
+    // MEMASTIKAN CANVAS BERISI GAMBAR
 
-    const imageData =
-      canvas.toDataURL("image/png");
+    if (
+      canvas.width === 0 ||
+      canvas.height === 0
+    ) {
 
-
-    if (!imageData.startsWith("data:image/png")) {
-
-      throw new Error("Gambar PNG gagal dibuat.");
+      throw new Error("Ukuran gambar tidak valid.");
 
     }
 
 
-    // =================================
-    // MEMBUAT FILE UNDUHAN
-    // =================================
+    // MENGUBAH CANVAS MENJADI PNG
+
+    const pngBlob = await new Promise(
+      (resolve, reject) => {
+
+        if (typeof canvas.toBlob !== "function") {
+
+          reject(
+            new Error("Fitur pembuatan PNG tidak tersedia.")
+          );
+
+          return;
+
+        }
+
+
+        canvas.toBlob(
+          blob => {
+
+            if (!blob || blob.size === 0) {
+
+              reject(
+                new Error("File PNG kosong.")
+              );
+
+              return;
+
+            }
+
+            resolve(blob);
+
+          },
+          "image/png"
+        );
+
+      }
+    );
+
+
+    // MEMBUAT OBJECT URL
+
+    const imageURL =
+      URL.createObjectURL(pngBlob);
+
+
+    // MEMBUAT TAUTAN DOWNLOAD
 
     const link = document.createElement("a");
 
-    link.href = imageData;
+    link.href = imageURL;
 
     link.download =
       `bloom-within-${flower.id}.png`;
 
+    link.style.display = "none";
+
+
     document.body.appendChild(link);
+
+
+    // MENJALANKAN DOWNLOAD
 
     link.click();
 
+
+    // MENGHAPUS ELEMEN LINK
+
     link.remove();
+
+
+    // Memberi waktu browser menggunakan URL sebelum dihapus.
+
+    window.setTimeout(() => {
+
+      URL.revokeObjectURL(imageURL);
+
+    }, 30000);
+
+
+    console.log("Gambar berhasil dibuat:", pngBlob.size, "bytes");
 
 
   } catch (error) {
@@ -2094,9 +2036,74 @@ function downloadResult() {
       error
     );
 
-    alert(
-      "Maaf, gambar belum berhasil dibuat. Silakan coba kembali."
-    );
+
+    // FALLBACK: Menggunakan format Data URL.
+
+    try {
+
+      const fallbackCanvas = document.createElement("canvas");
+
+      fallbackCanvas.width = 1200;
+
+      fallbackCanvas.height = 1500;
+
+      const fallbackCtx = fallbackCanvas.getContext("2d");
+
+      if (!fallbackCtx) {
+
+        throw new Error("Canvas fallback tidak tersedia.");
+
+      }
+
+
+      // Memanggil ulang fungsi untuk membuat poster.
+
+      drawPosterFallback(
+        fallbackCtx,
+        flower
+      );
+
+
+      const dataURL =
+        fallbackCanvas.toDataURL("image/png");
+
+
+      if (!dataURL.startsWith("data:image/png")) {
+
+        throw new Error("Data gambar tidak valid.");
+
+      }
+
+
+      const fallbackLink =
+        document.createElement("a");
+
+      fallbackLink.href = dataURL;
+
+      fallbackLink.download =
+        `bloom-within-${flower.id}.png`;
+
+
+      document.body.appendChild(fallbackLink);
+
+      fallbackLink.click();
+
+      fallbackLink.remove();
+
+
+    } catch (fallbackError) {
+
+      console.error(
+        "Download fallback gagal:",
+        fallbackError
+      );
+
+
+      alert(
+        "Gambar belum berhasil diunduh. Silakan buka Console browser (F12) dan periksa pesan kesalahannya."
+      );
+
+    }
 
   } finally {
 
@@ -2109,11 +2116,169 @@ function downloadResult() {
 }
 
 
+/* =========================================
+   27. POSTER FALLBACK
+========================================= */
+
+function drawPosterFallback(ctx, flower) {
+
+  // Background.
+
+  ctx.fillStyle = "#FFFDF9";
+
+  ctx.fillRect(0, 0, 1200, 1500);
+
+
+  // Bingkai.
+
+  drawRoundedCanvasBox(
+    ctx,
+    35,
+    35,
+    1130,
+    1430,
+    30,
+    null,
+    "#E5DDCE"
+  );
+
+
+  // Lingkaran dekorasi.
+
+  ctx.beginPath();
+
+  ctx.arc(600, 420, 270, 0, Math.PI * 2);
+
+  ctx.fillStyle = "#EEE8D7";
+
+  ctx.fill();
+
+
+  // Bunga.
+
+  drawFlowerOnCanvas(ctx, flower);
+
+
+  // Judul.
+
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#526B42";
+
+  ctx.font = "54px Georgia";
+
+  ctx.fillText("Bloom Within", 600, 105);
+
+
+  ctx.fillStyle = "#77766E";
+
+  ctx.font = "bold 21px Arial";
+
+  ctx.fillText("KARYA REFLEKSI DIRI", 600, 155);
+
+
+  // Nama bunga.
+
+  ctx.fillStyle = "#3C4634";
+
+  ctx.font = "italic 60px Georgia";
+
+  ctx.fillText(flower.name, 600, 800);
+
+
+  // Karakteristik.
+
+  ctx.fillStyle = "#71865D";
+
+  ctx.font = "bold 26px Arial";
+
+  ctx.fillText(
+    flower.traits.join("  •  "),
+    600,
+    860
+  );
+
+
+  // Deskripsi.
+
+  ctx.fillStyle = "#51483E";
+
+  ctx.font = "25px Arial";
+
+  drawWrappedCanvasText(
+    ctx,
+    flower.description,
+    600,
+    930,
+    950,
+    39
+  );
+
+
+  // Pesan.
+
+  drawRoundedCanvasBox(
+    ctx,
+    125,
+    1115,
+    950,
+    195,
+    22,
+    "#EEEDDC",
+    "#E1DFC9"
+  );
+
+
+  ctx.fillStyle = "#71865D";
+
+  ctx.font = "bold 19px Arial";
+
+  ctx.fillText(
+    "PESAN UNTUK DIRIMU",
+    600,
+    1160
+  );
+
+
+  ctx.fillStyle = "#526B42";
+
+  ctx.font = "italic 25px Georgia";
+
+  drawWrappedCanvasText(
+    ctx,
+    flower.quote,
+    600,
+    1215,
+    830,
+    38
+  );
+
+
+  // Penutup.
+
+  ctx.fillStyle = "#77766E";
+
+  ctx.font = "italic 24px Georgia";
+
+  ctx.fillText(
+    "Tumbuh dengan Caraku Sendiri",
+    600,
+    1390
+  );
+
+  ctx.font = "17px Arial";
+
+  ctx.fillText(
+    "Bloom Within",
+    600,
+    1425
+  );
+
 }
 
 
 /* =========================================
-   26. EVENT TOMBOL UNDUH
+   28. EVENT TOMBOL UNDUH
 ========================================= */
 
 document.getElementById("downloadResult")
@@ -2121,12 +2286,18 @@ document.getElementById("downloadResult")
 
 
 /* =========================================
-   27. MEMBAGIKAN HASIL REFLEKSI
+   29. MEMBAGIKAN HASIL REFLEKSI
 ========================================= */
 
 async function shareResult() {
 
-  if (!currentResult) return;
+  if (!currentResult) {
+
+    alert("Belum ada hasil refleksi.");
+
+    return;
+
+  }
 
 
   const flower = FLOWERS.find(
@@ -2143,8 +2314,6 @@ async function shareResult() {
 
   try {
 
-    // Menggunakan fitur berbagi bawaan browser.
-
     if (navigator.share) {
 
       await navigator.share({
@@ -2155,11 +2324,7 @@ async function shareResult() {
 
       });
 
-    }
-
-    // Jika tidak tersedia, salin teks ke clipboard.
-
-    else if (navigator.clipboard) {
+    } else if (navigator.clipboard) {
 
       await navigator.clipboard.writeText(shareText);
 
@@ -2167,9 +2332,7 @@ async function shareResult() {
         "Teks hasil refleksi berhasil disalin."
       );
 
-    }
-
-    else {
+    } else {
 
       alert(
         "Fitur berbagi tidak tersedia pada browser ini."
@@ -2181,7 +2344,10 @@ async function shareResult() {
 
     if (error.name === "AbortError") return;
 
-    console.error(error);
+    console.error(
+      "Gagal membagikan hasil:",
+      error
+    );
 
     alert(
       "Hasil refleksi belum berhasil dibagikan."
@@ -2193,7 +2359,7 @@ async function shareResult() {
 
 
 /* =========================================
-   28. EVENT TOMBOL BAGIKAN
+   30. EVENT TOMBOL BAGIKAN
 ========================================= */
 
 document.getElementById("shareResult")
@@ -2201,48 +2367,51 @@ document.getElementById("shareResult")
 
 
 /* =========================================
-   29. MEMUAT WEBSITE
+   31. INISIALISASI WEBSITE
 ========================================= */
 
 function initializeWebsite() {
 
-  // 1. Memuat hasil refleksi sebelumnya.
+  // Mengambil hasil yang sudah tersimpan.
 
   loadSavedResult();
 
 
-  // 2. Mengatur tampilan tombol hasil tersimpan.
+  // Mengatur tombol hasil sebelumnya.
 
   updateSavedResultButton();
 
 
-  // 3. Menampilkan ilustrasi bunga.
+  // Menampilkan ilustrasi bunga.
 
   renderArtwork();
 
 
-  // 4. Menampilkan galeri bunga.
+  // Menampilkan galeri.
 
   renderGallery();
 
 
-  // 5. Menampilkan pertanyaan pertama.
+  // Menampilkan pertanyaan pertama.
 
   renderQuestion();
 
 
-  // 6. Mengatur tampilan halaman hasil.
+  // Mengatur tampilan hasil.
 
   renderResult();
 
 
-  // 7. Membuka Beranda sebagai halaman awal.
+  // Membuka halaman Beranda.
 
   navigateTo("home");
+
+
+  console.log("Bloom Within berhasil dijalankan.");
 
 }
 
 
-// Menjalankan seluruh proses inisialisasi.
+// Menjalankan website.
 
 initializeWebsite();
