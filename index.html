@@ -1,0 +1,987 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+  <!-- INFORMASI DASAR WEBSITE -->
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="Bloom Within - Tumbuh dengan Caraku Sendiri. Ruang refleksi diri untuk mengenali, menghargai, dan merayakan pertumbuhan diri melalui seni."
+  >
+
+  <meta name="theme-color" content="#faf7ef">
+
+  <title>Bloom Within — Tumbuh dengan Caraku Sendiri</title>
+
+  <!-- FILE CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- FILE JAVASCRIPT -->
+  <script src="script.js" defer></script>
+
+</head>
+
+
+<body>
+
+  <!-- =====================================
+       NAVIGASI UTAMA
+  ====================================== -->
+
+  <header class="navbar">
+
+    <!-- LOGO / BRAND -->
+
+    <a
+      href="#"
+      class="brand"
+      data-nav="home"
+      aria-label="Bloom Within - Beranda"
+    >
+
+      <span class="brand-icon">❀</span>
+
+      <span>Bloom Within</span>
+
+    </a>
+
+
+    <!-- TOMBOL MENU HP -->
+
+    <button
+      type="button"
+      class="mobile-menu-button"
+      id="menuToggle"
+      aria-label="Buka menu navigasi"
+      aria-expanded="false"
+    >
+      ☰
+    </button>
+
+
+    <!-- MENU NAVIGASI -->
+
+    <nav
+      class="nav-links"
+      id="navLinks"
+      aria-label="Navigasi utama"
+    >
+
+      <button
+        type="button"
+        class="nav-link active"
+        data-nav="home"
+      >
+        Beranda
+      </button>
+
+
+      <button
+        type="button"
+        class="nav-link"
+        data-nav="reflection"
+      >
+        Mulai Refleksi
+      </button>
+
+
+      <button
+        type="button"
+        class="nav-link"
+        data-nav="gallery"
+      >
+        Galeri Karya
+      </button>
+
+    </nav>
+
+  </header>
+
+
+  <!-- =====================================
+       KONTEN UTAMA WEBSITE
+  ====================================== -->
+
+  <main>
+
+
+    <!-- =====================================
+         01. HALAMAN BERANDA
+    ====================================== -->
+
+    <section
+      class="page active"
+      id="home"
+    >
+
+
+      <!-- BAGIAN UTAMA / HERO -->
+
+      <div class="home-hero">
+
+
+        <!-- TEKS PENGENALAN -->
+
+        <div class="home-copy">
+
+          <span class="eyebrow">
+            RUANG UNTUK BERTUMBUH
+          </span>
+
+
+          <h1>
+            Bloom<br>
+            <em>Within</em>
+          </h1>
+
+
+          <h2>
+            Tumbuh dengan Caraku Sendiri
+          </h2>
+
+
+          <p class="home-description">
+            Sebuah ruang sederhana untuk mengenal,
+            menghargai, dan merayakan perjalanan dirimu
+            sendiri melalui refleksi dan seni.
+          </p>
+
+
+          <!-- TOMBOL MULAI REFLEKSI -->
+
+          <button
+            type="button"
+            class="button button-primary"
+            data-nav="reflection"
+          >
+
+            Mulai Refleksi Diri
+
+            <span>→</span>
+
+          </button>
+
+
+          <!-- TOMBOL MELIHAT HASIL SEBELUMNYA -->
+
+          <button
+            type="button"
+            class="button button-soft saved-result-button"
+            id="viewSavedResult"
+            data-nav="result"
+            hidden
+          >
+
+            Lihat Hasil Sebelumnya →
+
+          </button>
+
+        </div>
+
+
+        <!-- ILUSTRASI UTAMA -->
+
+        <div class="home-art">
+
+          <div class="hero-circle"></div>
+
+
+          <!-- ILUSTRASI BUNGA DIBUAT JAVASCRIPT -->
+
+          <div
+            id="heroArtwork"
+            class="hero-illustration"
+          ></div>
+
+
+          <!-- ORNAMEN -->
+
+          <span class="hero-sparkle sparkle-one">
+            ✦
+          </span>
+
+          <span class="hero-sparkle sparkle-two">
+            ✧
+          </span>
+
+
+          <div class="hero-caption">
+            Setiap bunga memiliki waktunya untuk mekar.
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- FITUR UTAMA -->
+
+      <div class="feature-strip">
+
+
+        <article class="feature-item">
+
+          <div class="feature-icon">
+            ❀
+          </div>
+
+          <div>
+
+            <h3>Kenali Dirimu</h3>
+
+            <p>
+              Refleksikan pikiran, perasaan,
+              dan pengalamanmu.
+            </p>
+
+          </div>
+
+        </article>
+
+
+        <article class="feature-item">
+
+          <div class="feature-icon">
+            ✿
+          </div>
+
+          <div>
+
+            <h3>Temukan Maknanya</h3>
+
+            <p>
+              Temukan karya seni yang
+              merepresentasikan dirimu.
+            </p>
+
+          </div>
+
+        </article>
+
+
+        <article class="feature-item">
+
+          <div class="feature-icon">
+            ♡
+          </div>
+
+          <div>
+
+            <h3>Rayakan Prosesmu</h3>
+
+            <p>
+              Ingat bahwa setiap langkah
+              kecilmu berarti.
+            </p>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <!-- PESAN UTAMA -->
+
+      <div class="home-note">
+
+        Tidak perlu tumbuh seperti orang lain.
+
+        <strong>
+          Mekarlah dengan caramu sendiri.
+        </strong>
+
+      </div>
+
+
+      <!-- =================================
+           TENTANG BLOOM WITHIN
+           DIGABUNGKAN KE BERANDA
+      ================================== -->
+
+      <section class="about-section">
+
+
+        <div class="about-section-heading">
+
+          <span class="eyebrow">
+            TENTANG BLOOM WITHIN
+          </span>
+
+
+          <h2>
+            Tumbuh dengan Caraku Sendiri
+          </h2>
+
+
+          <p>
+            Bloom Within merupakan karya seni yang mengangkat
+            tema penghargaan terhadap diri sendiri
+            (<em>self-esteem</em>).
+
+            Melalui refleksi dan metafora pertumbuhan bunga,
+            pengguna diajak mengenali keunikan, menerima diri,
+            serta menghargai setiap proses pertumbuhan.
+          </p>
+
+        </div>
+
+
+        <!-- FILOSOFI KARYA -->
+
+        <div class="philosophy-grid">
+
+
+          <!-- FILOSOFI 1 -->
+
+          <article class="philosophy-card">
+
+            <div class="philosophy-icon">
+              ❀
+            </div>
+
+
+            <h3>
+              Mengenali Diri
+            </h3>
+
+
+            <p>
+              Belajar memahami kekuatan, pengalaman,
+              dan hal-hal yang membuat diri kita unik.
+            </p>
+
+          </article>
+
+
+          <!-- FILOSOFI 2 -->
+
+          <article class="philosophy-card">
+
+            <div class="philosophy-icon">
+              ♡
+            </div>
+
+
+            <h3>
+              Menghargai Diri
+            </h3>
+
+
+            <p>
+              Menerima bahwa setiap individu memiliki
+              kelebihan dan kekurangan yang berbeda.
+            </p>
+
+          </article>
+
+
+          <!-- FILOSOFI 3 -->
+
+          <article class="philosophy-card">
+
+            <div class="philosophy-icon">
+              ✿
+            </div>
+
+
+            <h3>
+              Merayakan Pertumbuhan
+            </h3>
+
+
+            <p>
+              Menghargai setiap proses dan langkah kecil
+              dalam perjalanan menjadi diri sendiri.
+            </p>
+
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- PESAN UTAMA BLOOM WITHIN -->
+
+      <div class="about-message">
+
+
+        <span class="eyebrow">
+          PESAN KAMI
+        </span>
+
+
+        <h2>
+          Kamu tidak harus menjadi seperti bunga lainnya
+          untuk bisa disebut indah.
+        </h2>
+
+
+        <p>
+          Mekarlah dengan caramu sendiri,
+          pada waktumu sendiri.
+        </p>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =====================================
+         02. HALAMAN REFLEKSI DIRI
+    ====================================== -->
+
+    <section
+      class="page"
+      id="reflection"
+    >
+
+
+      <div class="reflection-layout">
+
+
+        <!-- BAGIAN PENGANTAR REFLEKSI -->
+
+        <div class="reflection-intro">
+
+
+          <span class="eyebrow">
+            KENALI DIRIMU
+          </span>
+
+
+          <h1>
+            Refleksi<br>
+            <em>Diri</em>
+          </h1>
+
+
+          <div class="small-underline"></div>
+
+
+          <p>
+            Jawab beberapa pertanyaan berikut dengan jujur
+            dan pilih jawaban yang paling sesuai dengan
+            dirimu.
+          </p>
+
+
+          <!-- ILUSTRASI BUNGA REFLEKSI -->
+
+          <div
+            id="reflectionArtwork"
+            class="reflection-illustration"
+          ></div>
+
+
+          <div class="reflection-note">
+            ✿ Tidak ada jawaban benar atau salah.
+          </div>
+
+        </div>
+
+
+
+        <!-- BAGIAN PERTANYAAN -->
+
+        <div class="question-area">
+
+
+          <!-- INDIKATOR PROGRES -->
+
+          <div class="progress-heading">
+
+
+            <span id="questionCounter">
+              Pertanyaan 1 dari 5
+            </span>
+
+
+            <span id="progressPercentage">
+              20%
+            </span>
+
+          </div>
+
+
+          <!-- PROGRESS BAR -->
+
+          <div class="progress-track">
+
+            <div
+              class="progress-fill"
+              id="progressFill"
+            ></div>
+
+          </div>
+
+
+
+          <!-- KARTU PERTANYAAN -->
+
+          <div class="question-card">
+
+
+            <span
+              class="question-number"
+              id="questionNumber"
+            >
+              01
+            </span>
+
+
+            <h2 id="questionPrompt">
+              Hal apa yang paling kamu hargai
+              dari dirimu saat ini?
+            </h2>
+
+
+            <p
+              class="question-description"
+              id="questionDescription"
+            >
+              Pilih hal yang paling menggambarkan dirimu.
+            </p>
+
+
+
+            <!-- PILIHAN JAWABAN -->
+
+            <div
+              class="answer-list"
+              id="answerList"
+              role="radiogroup"
+              aria-label="Pilihan jawaban"
+            ></div>
+
+
+
+            <!-- TOMBOL NAVIGASI PERTANYAAN -->
+
+            <div class="question-actions">
+
+
+              <button
+                type="button"
+                class="button button-outline"
+                id="previousQuestion"
+                disabled
+              >
+
+                ← Sebelumnya
+
+              </button>
+
+
+              <button
+                type="button"
+                class="button button-primary"
+                id="nextQuestion"
+                disabled
+              >
+
+                Selanjutnya →
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- CATATAN PRIVASI -->
+
+          <p class="privacy-note">
+
+            Jawabanmu digunakan untuk menghasilkan
+            karya refleksi dan disimpan secara lokal
+            di browser.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =====================================
+         03. HALAMAN HASIL REFLEKSI
+    ====================================== -->
+
+    <section
+      class="page"
+      id="result"
+    >
+
+
+      <!-- JUDUL HALAMAN HASIL -->
+
+      <div class="section-heading">
+
+
+        <span class="eyebrow">
+          HASIL PERJALANAN REFLEKSIMU
+        </span>
+
+
+        <h1>
+          Karyamu Telah Ditemukan!
+        </h1>
+
+
+        <p>
+          Setiap pilihan memiliki cerita.
+          Inilah bunga yang merepresentasikan
+          hasil refleksimu.
+        </p>
+
+      </div>
+
+
+
+      <!-- KONDISI BELUM ADA HASIL -->
+
+      <div
+        class="empty-result"
+        id="emptyResult"
+        hidden
+      >
+
+
+        <div class="empty-result-icon">
+          ✿
+        </div>
+
+
+        <h2>
+          Belum Ada Hasil Refleksi
+        </h2>
+
+
+        <p>
+          Kamu belum menyelesaikan pertanyaan refleksi.
+          Mulai perjalananmu untuk menemukan bunga
+          yang merepresentasikan dirimu.
+        </p>
+
+
+        <button
+          type="button"
+          class="button button-primary"
+          data-nav="reflection"
+        >
+
+          Mulai Refleksi →
+
+        </button>
+
+      </div>
+
+
+
+      <!-- KARTU HASIL REFLEKSI -->
+
+      <div
+        class="result-art-card"
+        id="resultContent"
+        hidden
+      >
+
+
+        <div class="result-topline">
+
+
+          <span class="result-brand">
+            Bloom Within
+          </span>
+
+
+          <span class="result-label">
+            Karya Refleksi Diri
+          </span>
+
+        </div>
+
+
+
+        <div class="result-content">
+
+
+          <!-- ILUSTRASI HASIL BUNGA -->
+
+          <div class="result-illustration-wrap">
+
+
+            <div class="result-halo"></div>
+
+
+            <div
+              id="resultArtwork"
+              class="result-illustration"
+            ></div>
+
+
+            <span class="result-decoration">
+              ✧
+            </span>
+
+          </div>
+
+
+
+          <!-- DESKRIPSI HASIL -->
+
+          <div class="result-description">
+
+
+            <span class="result-overline">
+              KAMU ADALAH...
+            </span>
+
+
+            <h2 id="resultFlowerName">
+              Bunga Matahari
+            </h2>
+
+
+
+            <!-- KARAKTERISTIK BUNGA -->
+
+            <div
+              class="result-traits"
+              id="resultTraits"
+            ></div>
+
+
+
+            <!-- DESKRIPSI BUNGA -->
+
+            <p
+              class="result-paragraph"
+              id="resultDescription"
+            ></p>
+
+
+
+            <!-- PESAN POSITIF -->
+
+            <div class="result-message">
+
+
+              <span class="quote-mark">
+                “
+              </span>
+
+
+              <p id="resultMessage"></p>
+
+            </div>
+
+
+
+            <!-- KUTIPAN MOTIVASI -->
+
+            <p
+              class="result-quote"
+              id="resultQuote"
+            ></p>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- IDENTITAS KARYA -->
+
+        <div class="result-card-footer">
+
+          Bloom Within — Tumbuh dengan Caraku Sendiri
+
+        </div>
+
+      </div>
+
+
+
+      <!-- TOMBOL AKSI HASIL -->
+
+      <div
+        class="result-actions"
+        id="resultActions"
+        hidden
+      >
+
+
+        <button
+          type="button"
+          class="button button-primary"
+          id="downloadResult"
+        >
+
+          ↓ Unduh Karyaku
+
+        </button>
+
+
+        <button
+          type="button"
+          class="button button-outline"
+          id="shareResult"
+        >
+
+          ↗ Bagikan
+
+        </button>
+
+
+        <button
+          type="button"
+          class="button button-soft"
+          id="restartReflection"
+        >
+
+          ↻ Ulangi Refleksi
+
+        </button>
+
+      </div>
+
+
+
+      <!-- CATATAN HASIL -->
+
+      <p
+        class="result-disclaimer"
+        id="resultDisclaimer"
+        hidden
+      >
+
+        Hasil ini merupakan representasi kreatif
+        berdasarkan pilihan refleksimu, bukan
+        penilaian psikologis atau tes kepribadian.
+
+      </p>
+
+    </section>
+
+
+
+    <!-- =====================================
+         04. HALAMAN GALERI KARYA
+    ====================================== -->
+
+    <section
+      class="page"
+      id="gallery"
+    >
+
+
+      <!-- JUDUL GALERI -->
+
+      <div class="section-heading gallery-heading">
+
+
+        <span class="eyebrow">
+          KENALI MAKNA DI BALIK SETIAP BUNGA
+        </span>
+
+
+        <h1>
+          Galeri Karya
+        </h1>
+
+
+        <p>
+          Jelajahi berbagai bunga dan makna yang terkandung
+          di dalamnya. Setiap bunga merepresentasikan
+          karakter dan proses pertumbuhan yang berbeda.
+        </p>
+
+      </div>
+
+
+
+      <!-- DAFTAR BUNGA -->
+
+      <div
+        class="gallery-grid"
+        id="galleryGrid"
+      ></div>
+
+
+
+      <!-- PESAN GALERI -->
+
+      <div class="gallery-note">
+
+
+        <span>✿</span>
+
+
+        <p>
+          Setiap bunga memiliki keindahannya sendiri.
+          Begitu pula setiap individu memiliki keunikan
+          yang layak dihargai.
+        </p>
+
+      </div>
+
+    </section>
+
+
+  </main>
+
+
+
+  <!-- =====================================
+       MODAL DETAIL BUNGA
+  ====================================== -->
+
+  <dialog
+    class="flower-dialog"
+    id="flowerDialog"
+  >
+
+
+    <!-- TOMBOL TUTUP -->
+
+    <button
+      type="button"
+      class="modal-close"
+      id="closeModal"
+      aria-label="Tutup detail bunga"
+    >
+
+      ×
+
+    </button>
+
+
+    <!-- INFORMASI BUNGA DIBUAT JAVASCRIPT -->
+
+    <div
+      id="flowerDetail"
+    ></div>
+
+  </dialog>
+
+
+
+</body>
+
+</html>
