@@ -1431,8 +1431,369 @@ function wrapText(text, maximumLength = 48) {
 
 async function downloadResult() {
 
-  if (!currentResult) return;
+  
+/* =========================================
+   FUNGSI TAMBAHAN UNTUK MEMBUAT POSTER
+========================================= */
 
+// Membuat kotak dengan sudut membulat pada Canvas.
+
+function drawRoundedCanvasBox(
+  ctx,
+  x,
+  y,
+  width,
+  height,
+  radius,
+  fillColor,
+  strokeColor = null
+) {
+
+  ctx.beginPath();
+
+  ctx.moveTo(x + radius, y);
+
+  ctx.lineTo(x + width - radius, y);
+
+  ctx.quadraticCurveTo(
+    x + width,
+    y,
+    x + width,
+    y + radius
+  );
+
+  ctx.lineTo(x + width, y + height - radius);
+
+  ctx.quadraticCurveTo(
+    x + width,
+    y + height,
+    x + width - radius,
+    y + height
+  );
+
+  ctx.lineTo(x + radius, y + height);
+
+  ctx.quadraticCurveTo(
+    x,
+    y + height,
+    x,
+    y + height - radius
+  );
+
+  ctx.lineTo(x, y + radius);
+
+  ctx.quadraticCurveTo(
+    x,
+    y,
+    x + radius,
+    y
+  );
+
+  ctx.closePath();
+
+  if (fillColor) {
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+  }
+
+  if (strokeColor) {
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+}
+
+
+// Membuat teks otomatis menjadi beberapa baris.
+
+function drawWrappedCanvasText(
+  ctx,
+  text,
+  x,
+  y,
+  maxWidth,
+  lineHeight
+) {
+
+  const words = String(text).split(/\s+/);
+
+  const lines = [];
+
+  let currentLine = "";
+
+
+  words.forEach(word => {
+
+    const testLine = currentLine
+      ? `${currentLine} ${word}`
+      : word;
+
+    const width = ctx.measureText(testLine).width;
+
+
+    if (width > maxWidth && currentLine) {
+
+      lines.push(currentLine);
+
+      currentLine = word;
+
+    } else {
+
+      currentLine = testLine;
+
+    }
+
+  });
+
+
+  if (currentLine) {
+    lines.push(currentLine);
+  }
+
+
+  lines.forEach((line, index) => {
+
+    ctx.fillText(
+      line,
+      x,
+      y + (index * lineHeight)
+    );
+
+  });
+
+
+  return y + (lines.length * lineHeight);
+
+}
+
+
+// Menggambar bunga langsung menggunakan Canvas.
+
+function drawFlowerOnCanvas(ctx, flower) {
+
+  const centerX = 600;
+
+  const centerY = 430;
+
+
+  ctx.save();
+
+
+  // BATANG BUNGA
+
+  ctx.beginPath();
+
+  ctx.moveTo(centerX, centerY + 20);
+
+  ctx.bezierCurveTo(
+    centerX - 8,
+    centerY + 120,
+    centerX + 12,
+    centerY + 210,
+    centerX - 5,
+    centerY + 290
+  );
+
+  ctx.strokeStyle = flower.leaf;
+
+  ctx.lineWidth = 11;
+
+  ctx.lineCap = "round";
+
+  ctx.stroke();
+
+
+  // DAUN KIRI
+
+  ctx.beginPath();
+
+  ctx.moveTo(centerX - 5, centerY + 175);
+
+  ctx.bezierCurveTo(
+    centerX - 100,
+    centerY + 100,
+    centerX - 180,
+    centerY + 125,
+    centerX - 180,
+    centerY + 180
+  );
+
+  ctx.bezierCurveTo(
+    centerX - 110,
+    centerY + 210,
+    centerX - 45,
+    centerY + 205,
+    centerX - 5,
+    centerY + 175
+  );
+
+  ctx.fillStyle = flower.leaf;
+
+  ctx.fill();
+
+
+  // DAUN KANAN
+
+  ctx.beginPath();
+
+  ctx.moveTo(centerX + 5, centerY + 240);
+
+  ctx.bezierCurveTo(
+    centerX + 90,
+    centerY + 170,
+    centerX + 170,
+    centerY + 185,
+    centerX + 180,
+    centerY + 235
+  );
+
+  ctx.bezierCurveTo(
+    centerX + 115,
+    centerY + 270,
+    centerX + 50,
+    centerY + 275,
+    centerX + 5,
+    centerY + 240
+  );
+
+  ctx.fillStyle = flower.leaf;
+
+  ctx.fill();
+
+
+  // KELOPAK BUNGA
+
+  ctx.save();
+
+  ctx.translate(centerX, centerY);
+
+  for (let i = 0; i < flower.count; i++) {
+
+    const angle =
+      (Math.PI * 2 / flower.count) * i;
+
+    ctx.save();
+
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      0,
+      -72,
+      flower.id === "iris" ? 29 : 25,
+      flower.id === "iris" ? 65 : 58,
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle =
+      i % 2 === 0
+        ? flower.petal
+        : flower.petalLight;
+
+    ctx.fill();
+
+    ctx.strokeStyle = flower.petal;
+
+    ctx.lineWidth = 2;
+
+    ctx.stroke();
+
+    ctx.restore();
+
+  }
+
+  ctx.restore();
+
+
+  // BAGIAN TENGAH BUNGA
+
+  ctx.beginPath();
+
+  ctx.arc(
+    centerX,
+    centerY,
+    flower.id === "sunflower" ? 42 : 25,
+    0,
+    Math.PI * 2
+  );
+
+  ctx.fillStyle = flower.center;
+
+  ctx.fill();
+
+
+  // DETAIL BUNGA MATAHARI
+
+  if (flower.id === "sunflower") {
+
+    for (let i = 0; i < 34; i++) {
+
+      const angle = i * 2.4;
+
+      const radius = 8 + (i % 7) * 4;
+
+      const x =
+        centerX + Math.cos(angle) * radius;
+
+      const y =
+        centerY + Math.sin(angle) * radius;
+
+      ctx.beginPath();
+
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+
+      ctx.fillStyle = "#DFAE54";
+
+      ctx.fill();
+
+    }
+
+  } else {
+
+    ctx.beginPath();
+
+    ctx.arc(
+      centerX,
+      centerY,
+      8,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = "#FFF2B9";
+
+    ctx.fill();
+
+  }
+
+
+  ctx.restore();
+
+}
+
+
+/* =========================================
+   FUNGSI UNDUH HASIL REFLEKSI SEBAGAI PNG
+========================================= */
+
+function downloadResult() {
+
+  // Memastikan hasil refleksi tersedia.
+
+  if (!currentResult) {
+
+    alert("Belum ada hasil refleksi yang dapat diunduh.");
+
+    return;
+
+  }
+
+
+  // Mengambil data bunga.
 
   const flower = FLOWERS.find(
     item => item.id === currentResult.flowerId
@@ -1447,277 +1808,56 @@ async function downloadResult() {
   const originalText =
     downloadButton.textContent;
 
-  downloadButton.disabled = true;
-
-  downloadButton.textContent =
-    "Menyiapkan gambar...";
-
 
   try {
 
-    // Membuat ilustrasi tanpa elemen SVG pembungkus.
+    // Mengubah teks tombol sementara.
 
-    const artwork = createFlowerSVG(flower.id)
-      .replace(/^<svg\b[^>]*>/, "")
-      .replace(/<\/svg>\s*$/, "");
+    downloadButton.disabled = true;
 
+    downloadButton.textContent =
+      "Menyiapkan gambar...";
 
-    // Membagi deskripsi dan kutipan ke beberapa baris.
 
-    const descriptionLines =
-      wrapText(flower.description, 49);
-
-    const quoteLines =
-      wrapText(flower.quote, 45);
-
-
-    // Membuat bagian teks deskripsi.
-
-    const descriptionSVG =
-      descriptionLines.map((line, index) => `
-
-        <tspan
-          x="600"
-          dy="${index === 0 ? 0 : 42}"
-        >
-          ${escapeXML(line)}
-        </tspan>
-
-      `).join("");
-
-
-    // Membuat bagian teks kutipan.
-
-    const quoteSVG =
-      quoteLines.map((line, index) => `
-
-        <tspan
-          x="600"
-          dy="${index === 0 ? 0 : 42}"
-        >
-          ${escapeXML(line)}
-        </tspan>
-
-      `).join("");
-
-
-    // Membuat teks karakteristik.
-
-    const traits = flower.traits
-      .map(trait => escapeXML(trait))
-      .join("  •  ");
-
-
-    // Membuat desain poster hasil refleksi.
-
-    const posterSVG = `
-
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="1200"
-        height="1400"
-        viewBox="0 0 1200 1400"
-      >
-
-        <defs>
-
-          <linearGradient
-            id="posterBg"
-            x1="0"
-            y1="0"
-            x2="1"
-            y2="1"
-          >
-            <stop offset="0%" stop-color="#FFFDF9"/>
-            <stop offset="100%" stop-color="#F1EBDD"/>
-          </linearGradient>
-
-        </defs>
-
-
-        <rect
-          width="1200"
-          height="1400"
-          fill="url(#posterBg)"
-        />
-
-
-        <circle
-          cx="600"
-          cy="400"
-          r="320"
-          fill="#EEE8D7"
-        />
-
-
-        <text
-          x="600"
-          y="95"
-          text-anchor="middle"
-          font-size="54"
-          font-family="Georgia, serif"
-          fill="#526B42"
-        >
-          Bloom Within
-        </text>
-
-
-        <text
-          x="600"
-          y="150"
-          text-anchor="middle"
-          font-size="22"
-          letter-spacing="5"
-          fill="#77766E"
-          font-family="Arial, sans-serif"
-        >
-          KARYA REFLEKSI DIRI
-        </text>
-
-
-        <svg
-          x="380"
-          y="170"
-          width="440"
-          height="482"
-          viewBox="0 0 420 460"
-        >
-
-          ${artwork}
-
-        </svg>
-
-
-        <text
-          x="600"
-          y="750"
-          text-anchor="middle"
-          font-size="60"
-          font-family="Georgia, serif"
-          font-style="italic"
-          fill="#3C4634"
-        >
-          ${escapeXML(flower.name)}
-        </text>
-
-
-        <text
-          x="600"
-          y="815"
-          text-anchor="middle"
-          font-size="27"
-          font-family="Arial, sans-serif"
-          fill="#71865D"
-        >
-          ${traits}
-        </text>
-
-
-        <text
-          x="600"
-          y="900"
-          text-anchor="middle"
-          font-size="26"
-          font-family="Arial, sans-serif"
-          fill="#51483E"
-        >
-          ${descriptionSVG}
-        </text>
-
-
-        <text
-          x="600"
-          y="1110"
-          text-anchor="middle"
-          font-size="25"
-          font-style="italic"
-          font-family="Georgia, serif"
-          fill="#526B42"
-        >
-          ${quoteSVG}
-        </text>
-
-
-        <text
-          x="600"
-          y="1305"
-          text-anchor="middle"
-          font-size="23"
-          font-family="Georgia, serif"
-          fill="#77766E"
-        >
-          Tumbuh dengan Caraku Sendiri
-        </text>
-
-
-        <text
-          x="600"
-          y="1345"
-          text-anchor="middle"
-          font-size="17"
-          font-family="Arial, sans-serif"
-          fill="#99958A"
-        >
-          Bloom Within
-        </text>
-
-
-      </svg>
-
-    `;
-
-
-    // Mengubah SVG menjadi Blob.
-
-    const imageBlob = new Blob(
-      [posterSVG],
-      {
-        type: "image/svg+xml;charset=utf-8"
-      }
-    );
-
-
-    const imageURL =
-      URL.createObjectURL(imageBlob);
-
-    const image = new Image();
-
-
-    // Memuat gambar SVG.
-
-    await new Promise((resolve, reject) => {
-
-      image.onload = resolve;
-
-      image.onerror = reject;
-
-      image.src = imageURL;
-
-    });
-
-
-    // Membuat canvas untuk mengubah SVG menjadi PNG.
+    // MEMBUAT CANVAS
 
     const canvas = document.createElement("canvas");
 
     canvas.width = 1200;
 
-    canvas.height = 1400;
+    canvas.height = 1500;
 
 
-    const context = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d");
 
-    if (!context) {
-
-      URL.revokeObjectURL(imageURL);
+    if (!ctx) {
 
       throw new Error("Canvas tidak tersedia.");
 
     }
 
 
-    context.drawImage(
-      image,
+    // =================================
+    // BACKGROUND POSTER
+    // =================================
+
+    const backgroundGradient =
+      ctx.createLinearGradient(0, 0, 1200, 1500);
+
+    backgroundGradient.addColorStop(
+      0,
+      "#FFFDF9"
+    );
+
+    backgroundGradient.addColorStop(
+      1,
+      "#F1EBDD"
+    );
+
+
+    ctx.fillStyle = backgroundGradient;
+
+    ctx.fillRect(
       0,
       0,
       canvas.width,
@@ -1725,37 +1865,220 @@ async function downloadResult() {
     );
 
 
-    URL.revokeObjectURL(imageURL);
+    // Bingkai poster.
+
+    drawRoundedCanvasBox(
+      ctx,
+      35,
+      35,
+      1130,
+      1430,
+      30,
+      null,
+      "#E5DDCE"
+    );
 
 
-    // Mengubah canvas menjadi PNG.
+    // Lingkaran dekorasi.
 
-    const pngBlob = await new Promise(resolve => {
+    ctx.beginPath();
 
-      canvas.toBlob(resolve, "image/png");
+    ctx.arc(
+      600,
+      420,
+      255,
+      0,
+      Math.PI * 2
+    );
 
-    });
+    ctx.fillStyle = "#EEE8D7";
+
+    ctx.fill();
 
 
-    if (!pngBlob) {
+    // =================================
+    // JUDUL POSTER
+    // =================================
 
-      throw new Error("Gambar tidak berhasil dibuat.");
+    ctx.textAlign = "center";
+
+    ctx.textBaseline = "alphabetic";
+
+
+    ctx.fillStyle = "#526B42";
+
+    ctx.font = "54px Georgia";
+
+    ctx.fillText(
+      "Bloom Within",
+      600,
+      105
+    );
+
+
+    ctx.fillStyle = "#77766E";
+
+    ctx.font = "bold 21px Arial";
+
+    ctx.fillText(
+      "KARYA REFLEKSI DIRI",
+      600,
+      155
+    );
+
+
+    // =================================
+    // ILUSTRASI BUNGA
+    // =================================
+
+    drawFlowerOnCanvas(ctx, flower);
+
+
+    // =================================
+    // NAMA BUNGA
+    // =================================
+
+    ctx.fillStyle = "#3C4634";
+
+    ctx.font = "italic 60px Georgia";
+
+    ctx.fillText(
+      flower.name,
+      600,
+      805
+    );
+
+
+    // =================================
+    // KARAKTERISTIK
+    // =================================
+
+    ctx.fillStyle = "#71865D";
+
+    ctx.font = "bold 26px Arial";
+
+    ctx.fillText(
+      flower.traits.join("  •  "),
+      600,
+      865
+    );
+
+
+    // =================================
+    // DESKRIPSI BUNGA
+    // =================================
+
+    ctx.fillStyle = "#51483E";
+
+    ctx.font = "25px Arial";
+
+    const descriptionEnd =
+      drawWrappedCanvasText(
+        ctx,
+        flower.description,
+        600,
+        935,
+        970,
+        40
+      );
+
+
+    // =================================
+    // KOTAK PESAN POSITIF
+    // =================================
+
+    const quoteBoxY = Math.max(
+      1130,
+      descriptionEnd + 45
+    );
+
+
+    drawRoundedCanvasBox(
+      ctx,
+      125,
+      quoteBoxY,
+      950,
+      180,
+      22,
+      "#EEEDDC",
+      "#E1DFC9"
+    );
+
+
+    ctx.fillStyle = "#71865D";
+
+    ctx.font = "bold 19px Arial";
+
+    ctx.fillText(
+      "PESAN UNTUK DIRIMU",
+      600,
+      quoteBoxY + 44
+    );
+
+
+    ctx.fillStyle = "#526B42";
+
+    ctx.font = "italic 25px Georgia";
+
+    drawWrappedCanvasText(
+      ctx,
+      flower.quote,
+      600,
+      quoteBoxY + 93,
+      830,
+      37
+    );
+
+
+    // =================================
+    // PESAN PENUTUP
+    // =================================
+
+    ctx.fillStyle = "#77766E";
+
+    ctx.font = "italic 24px Georgia";
+
+    ctx.fillText(
+      "Tumbuh dengan Caraku Sendiri",
+      600,
+      1400
+    );
+
+
+    ctx.font = "17px Arial";
+
+    ctx.fillText(
+      "Bloom Within",
+      600,
+      1432
+    );
+
+
+    // =================================
+    // MENGUBAH CANVAS MENJADI PNG
+    // =================================
+
+    const imageData =
+      canvas.toDataURL("image/png");
+
+
+    if (!imageData.startsWith("data:image/png")) {
+
+      throw new Error("Gambar PNG gagal dibuat.");
 
     }
 
 
-    // Membuat tautan unduhan.
-
-    const pngURL =
-      URL.createObjectURL(pngBlob);
+    // =================================
+    // MEMBUAT FILE UNDUHAN
+    // =================================
 
     const link = document.createElement("a");
 
-    link.href = pngURL;
+    link.href = imageData;
 
     link.download =
       `bloom-within-${flower.id}.png`;
-
 
     document.body.appendChild(link);
 
@@ -1764,18 +2087,15 @@ async function downloadResult() {
     link.remove();
 
 
-    URL.revokeObjectURL(pngURL);
-
-
   } catch (error) {
 
     console.error(
-      "Gagal mengunduh gambar:",
+      "Gagal mengunduh hasil refleksi:",
       error
     );
 
     alert(
-      "Maaf, gambar belum berhasil diunduh. Silakan coba kembali."
+      "Maaf, gambar belum berhasil dibuat. Silakan coba kembali."
     );
 
   } finally {
@@ -1785,6 +2105,9 @@ async function downloadResult() {
     downloadButton.textContent = originalText;
 
   }
+
+}
+
 
 }
 
